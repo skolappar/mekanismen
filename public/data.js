@@ -56,7 +56,7 @@
           bra: 'Rätt! Kedjan lägger sig runt tänder på dreven och kan inte slira, även när du trampar hårt.',
           fel2: 'Kedjan griper tag i tänderna på dreven och kan inte slira. En slät rem kan glida när det går tungt.' },
         { q: 'En liten remskiva driver en stor remskiva. Vad gäller för den stora skivan?',
-          svar: ['långsammare men med större kraft', 'lika fort med samma kraft', 'snabbare men med mindre kraft'], ratt: 0,
+          svar: ['Långsammare men med större kraft', 'Lika fort med samma kraft', 'Snabbare men med mindre kraft'], ratt: 0,
           bra: 'Rätt! Den lilla skivan måste snurra flera varv för att den stora ska gå ett varv. Farten minskar och kraften ökar.',
           fel2: 'Den stora skivan snurrar långsammare men orkar mer. Liten skiva som driver stor ger större kraft och lägre fart.' }
       ]

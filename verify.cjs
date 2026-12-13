@@ -17,7 +17,7 @@ const FACIT = [
   ['Motsols', 'Medsols', 'Det står stilla'],
   ['Framåt, medsols', 'Bakåt, motsols', 'Det står stilla'],
   ['Kedjan griper tag i tänderna och slirar inte', 'Kedjan är lättare att måla', 'Kedjan behövs för att styra'],
-  ['långsammare men med större kraft', 'lika fort med samma kraft', 'snabbare men med mindre kraft'],
+  ['Långsammare men med större kraft', 'Lika fort med samma kraft', 'Snabbare men med mindre kraft'],
   ['Längst ut på spettet', 'Nära stenen', 'Precis vid stödet'],
   ['Din kraft verkar på en längre arm', 'Spettet blir tyngre då', 'Stenen blir lättare då'],
   ['Lika stor kraft', 'Halva kraften', 'Dubbelt så stor kraft'],

@@ -49,7 +49,8 @@ function rita(w, h) {
 
 function text(t, x, y, storlek, farg, justering) {
   ctx.fillStyle = farg || '#2C2A26';
-  ctx.font = '700 ' + Math.round(storlek) + 'px system-ui, sans-serif';
+  /* never smaller than 12 px, so the labels can be read on a phone too */
+  ctx.font = '700 ' + Math.round(Math.max(12, storlek)) + 'px system-ui, sans-serif';
   ctx.textAlign = justering || 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(t, x, y);
@@ -83,6 +84,19 @@ function kugghjul(cx, cy, r, n, farg, farg2) {
     ctx.lineTo(cx + Math.cos(a) * r * 0.44, cy + Math.sin(a) * r * 0.44);
     ctx.stroke();
   }
+}
+
+/* Slät remskiva eller rulle (inga kuggar): en kant med ett spår för remmen eller repet. */
+function skiva(cx, cy, r, farg, farg2) {
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = farg; ctx.fill();
+  ctx.strokeStyle = farg2; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.86, 0, Math.PI * 2);
+  ctx.strokeStyle = farg2; ctx.lineWidth = Math.max(2, r * 0.06); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.30, 0, Math.PI * 2);
+  ctx.fillStyle = farg2; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.11, 0, Math.PI * 2);
+  ctx.fillStyle = '#FBF7EF'; ctx.fill();
 }
 
 /* Bågformad pil runt ett hjul: riktning 1 = medsols, -1 = motsols. */
@@ -141,8 +155,8 @@ function ritaRem(w, h) {
     const liten = r * 0.62, stor = r * 1.35;
     const cx1 = w * 0.30, cx2 = w * 0.70;
     remBand(cx1, cy, liten, cx2, cy, stor, false);
-    kugghjul(cx1, cy, liten, 12, '#8FB3D9', '#4E7CA8');
-    kugghjul(cx2, cy, stor, 26, '#E0B072', '#A97B34');
+    skiva(cx1, cy, liten, '#8FB3D9', '#4E7CA8');
+    skiva(cx2, cy, stor, '#E0B072', '#A97B34');
     pil(cx1, cy, liten * 0.8, 1, '#D9534F');
     text('liten', cx1, cy + liten + 26, Math.min(w * 0.019, 16), '#33587F');
     text('stor', cx2, cy + stor + 26, Math.min(w * 0.019, 16), '#7A5A20');
@@ -158,8 +172,8 @@ function ritaRem(w, h) {
     kugghjul(cx2, cy, r * 0.78, 10, '#B9B2A4', '#6E675B');
     kedja(cx1, cy, r, cx2, cy, r * 0.78);
   } else {
-    kugghjul(cx1, cy, r, 18, '#8FB3D9', '#4E7CA8');
-    kugghjul(cx2, cy, r, 18, '#8FB3D9', '#4E7CA8');
+    skiva(cx1, cy, r, '#8FB3D9', '#4E7CA8');
+    skiva(cx2, cy, r, '#8FB3D9', '#4E7CA8');
   }
   pil(cx1, cy, r * 0.74, 1, '#D9534F');
   text('?', cx2, cy, Math.min(r * 0.9, 40), '#5C5346');
@@ -235,13 +249,14 @@ function ritaKraft(w, h) {
     const cx = w * 0.46, topp = h * 0.20, r = Math.min(w * 0.07, h * 0.15);
     ctx.fillStyle = '#8A7A5A';
     ctx.beginPath(); ctx.roundRect(cx - 90, topp - 14, 180, 12, 4); ctx.fill();
-    kugghjul(cx, topp + r, r, 16, '#B9B2A4', '#6E675B');
+    ctx.fillStyle = '#6E675B'; ctx.fillRect(cx - 4, topp - 2, 8, r);
+    skiva(cx, topp + r, r, '#B9B2A4', '#6E675B');
     ctx.strokeStyle = '#3F3A33'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(cx - r, topp + r); ctx.lineTo(cx - r, h * 0.74); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r, topp + r); ctx.lineTo(cx - r, h * 0.64); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(cx + r, topp + r); ctx.lineTo(cx + r, h * 0.52); ctx.stroke();
     /* låda */
     ctx.fillStyle = '#C9A15E';
-    ctx.beginPath(); ctx.roundRect(cx - r - 40, h * 0.74, 80, 60, 6); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(cx - r - 40, h * 0.64, 80, Math.min(60, h * 0.2), 6); ctx.fill();
     ctx.strokeStyle = '#8A6A3A'; ctx.lineWidth = 2; ctx.stroke();
     /* hand som drar nedåt */
     ctx.fillStyle = '#E7A98F';
@@ -251,27 +266,28 @@ function ritaKraft(w, h) {
     return;
   }
   if (i === 3) {
-    /* rörlig rulle: repet går upp till taket, rullen bär lådan */
-    const cx = w * 0.46, topp = h * 0.18, r = Math.min(w * 0.065, h * 0.14), ry = h * 0.56;
+    /* rörlig rulle: ena repet sitter i taket, rullen bär lådan och handen drar det andra repet uppåt */
+    const cx = w * 0.46, topp = h * 0.20, r = Math.min(w * 0.065, h * 0.14), ry = h * 0.56;
     ctx.fillStyle = '#8A7A5A';
-    ctx.beginPath(); ctx.roundRect(cx - 100, topp - 14, 200, 12, 4); ctx.fill();
-    kugghjul(cx, ry, r, 16, '#B9B2A4', '#6E675B');
+    ctx.beginPath(); ctx.roundRect(cx - r * 4, topp - 14, r * 3.5, 12, 4); ctx.fill();
     ctx.strokeStyle = '#3F3A33'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(cx - r, ry); ctx.lineTo(cx - r, topp); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx + r, ry); ctx.lineTo(cx + r, topp - 6); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx + r, topp - 6); ctx.lineTo(cx + r + 90, topp - 6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r, ry); ctx.lineTo(cx - r, topp - 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + r, ry); ctx.lineTo(cx + r, topp + 4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, ry); ctx.lineTo(cx, ry + r + 8); ctx.stroke();
+    skiva(cx, ry, r, '#B9B2A4', '#6E675B');
     ctx.fillStyle = '#C9A15E';
-    ctx.beginPath(); ctx.roundRect(cx - 34, ry + r + 8, 68, 54, 6); ctx.fill();
+    const lh = Math.min(54, h * 0.17);
+    ctx.beginPath(); ctx.roundRect(cx - 34, ry + r + 8, 68, lh, 6); ctx.fill();
     ctx.strokeStyle = '#8A6A3A'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#E7A98F';
-    ctx.beginPath(); ctx.arc(cx + r + 90, topp + 16, 13, 0, Math.PI * 2); ctx.fill();
-    text('?', cx + r + 90, topp - 34, Math.min(w * 0.030, 24), '#8A6A3A');
-    text('två rep', cx, ry + r + 84, Math.min(w * 0.018, 15), '#5C5346');
+    ctx.beginPath(); ctx.arc(cx + r, topp, 13, 0, Math.PI * 2); ctx.fill();
+    text('?', cx + r + 40, topp, Math.min(w * 0.030, 24), '#8A6A3A');
+    text('två rep', cx + 34 + 10, ry + r + 8 + lh / 2, Math.min(w * 0.018, 15), '#5C5346', 'left');
     fragaFraga('En rörlig rulle med två rep', w, h);
     return;
   }
   /* litet kugghjul driver stort */
-  const liten = Math.min(w * 0.075, h * 0.17), stor = liten * 2.4;
+  const liten = Math.min(w * 0.075, h * 0.135), stor = liten * 2.4;
   const cx1 = w * 0.32, cx2 = cx1 + liten * 0.82 + stor * 0.82;
   kugghjul(cx1, cy0(h), liten, 10, '#8FB3D9', '#4E7CA8');
   kugghjul(cx2, cy0(h), stor, 24, '#E0B072', '#A97B34');
@@ -309,7 +325,13 @@ function startaBild(tyst) {
   kk.className = '';
   const rad = $('#svar');
   rad.innerHTML = '';
-  u.svar.forEach(function (text, k) {
+  /* the cards in a new order every time: in data.js the right answer is always the first */
+  const ordning = u.svar.map(function (_, k) { return k; });
+  for (let j = ordning.length - 1; j > 0; j--) {
+    const r = Math.floor(Math.random() * (j + 1)); const t = ordning[j]; ordning[j] = ordning[r]; ordning[r] = t;
+  }
+  ordning.forEach(function (k) {
+    const text = u.svar[k];
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'svar';
@@ -379,6 +401,7 @@ function tryck(k, b) {
 /* Nästa: rösten får läsa klart förklaringen tills eleven trycker. Ingen klocka går vidare. */
 function visaNasta() {
   $('#nastarad').hidden = false;
+  layout(); /* the Next row takes room from the scene: draw it again at its new size */
   $('#nasta').scrollIntoView({ block: 'nearest' });
 }
 
